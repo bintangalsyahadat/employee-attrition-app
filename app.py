@@ -17,7 +17,24 @@ pilihan_model = st.sidebar.radio(
     "Pilih Skenario Model:",                                                                                                                                                                                                          
     ("Class Weight (Paling Stabil - F1 Tertinggi)", "SMOTE (Akurasi Tertinggi 85.03%)")                                                                                                                                               
 )                                                                                                                                                                                                                                     
-model = paket['model_cw'] if "Class Weight" in pilihan_model else paket['model_smote']                                                                                                                                                
+if "Class Weight" in pilihan_model:
+    model = paket['model_cw']
+    st.sidebar.info(
+        "**Performa Data Uji (Class Weight):**\n"
+        "- Akurasi: **84.01%**\n"
+        "- F1 Resign: **0.3733** *(tertinggi)*\n"
+        "- Recall Resign: **29.79%**\n"
+        "- GAP F1 Overfitting: **0.0792** *(paling stabil)*"
+    )
+else:
+    model = paket['model_smote']
+    st.sidebar.info(
+        "**Performa Data Uji (SMOTE):**\n"
+        "- Akurasi: **85.03%** *(+1.07% vs artikel)*\n"
+        "- F1 Resign: **0.3333**\n"
+        "- Recall Resign: **23.40%**\n"
+        "- GAP F1 Overfitting: **0.5849**"
+    )
                                                                                                                                                                                                                                         
 st.subheader("Masukkan Data Karyawan")                                                                                                                                                                                                
 col1, col2 = st.columns(2)
@@ -67,5 +84,13 @@ if st.button("🔍 Prediksi Risiko Resign", type="primary"):
     if prediksi == 1:
         st.error(f"⚠️ **BERISIKO RESIGN (Attrition = Yes)** — Probabilitas Resign: **{prob[1]*100:.1f}%**")                                                                                                                           
         st.info("Rekomendasi HR: Lakukan sesi konseling, evaluasi beban lembur, atau tinjau kompensasi karyawan ini.")                                                                                                                
-    else:                                                                                                                                                                                                                             
+    else:
         st.success(f"✅ **CENDERUNG BERTAHAN (Attrition = No)** — Probabilitas Bertahan: **{prob[0]*100:.1f}%**")
+
+    # Grafik batang probabilitas
+    prob_df = pd.DataFrame(
+        {"Probabilitas (%)": [prob[0] * 100, prob[1] * 100]},
+        index=["Bertahan (No)", "Resign (Yes)"],
+    )
+    st.subheader("Visualisasi Probabilitas Prediksi")
+    st.bar_chart(prob_df)
