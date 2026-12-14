@@ -24,7 +24,15 @@ col1, col2 = st.columns(2)
 
 with col1:
     age = st.slider("Usia (Age)", 18, 60, 30)
-    monthly_income = st.number_input("Gaji Bulanan ($)", min_value=1000, max_value=20000, value=4500, step=100)                                                                                                                       
+    gaji_rupiah = st.number_input(
+        "Gaji Bulanan (Rp)",
+        min_value=16_000_000,
+        max_value=320_000_000,
+        value=72_000_000,
+        step=1_000_000,
+    )
+    monthly_income = gaji_rupiah / 16_000  # Konversi ke USD sesuai skala dataset IBM
+    st.caption(f"Konversi skala model: ≈ ${monthly_income:,.0f} USD (kurs Rp 16.000)")
     years_at_company = st.slider("Lama Bekerja (Tahun)", 0, 40, 3)                                                                                                                                                                    
     distance = st.slider("Jarak Rumah ke Kantor (km)", 1, 30, 10)                                                                                                                                                                     
                                                                                                                                                                                                                                         
